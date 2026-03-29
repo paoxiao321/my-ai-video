@@ -422,7 +422,7 @@
                     const originalIndex = boxId.split('_').pop();
                     const defaultTexts = ['🌿 图 1 (起点)', '🌿 图 2 (终点)', '🌿 图 3 (备用)'];
                     box.innerHTML = defaultTexts[originalIndex - 1];
-                    删除 globalFileStorage[boxId]; 
+                    delete globalFileStorage[boxId]; 
                     box.onmouseenter = null; box.onmouseleave = null;
                 };
                 box.appendChild(deleteBtn);
