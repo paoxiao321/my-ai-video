@@ -2,12 +2,27 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>🍵 AI 视频超级工厂 | 抹茶最终版 V4.3</title>
+    <title>🍵 AI 视频超级工厂 | 星柒漫 V4.3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    
     <style>
         body { background: linear-gradient(135deg, #e0f2f1 0%, #f1f8e9 100%); color: #334d36; padding: 30px; font-family: 'Inter', 'Segoe UI', "微软雅黑", sans-serif; margin: 0; overflow-x: auto; background-attachment: fixed; }
         * { transition: all 0.25s ease-out; box-sizing: border-box; }
         .header-console { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 12px; padding: 25px; margin: 0 auto 30px auto; max-width: 1500px; min-width: 1050px; box-shadow: 0 8px 30px rgba(76, 175, 80, 0.08); text-align: center; }
-        .header-console h1 { margin-top: 0; font-size: 28px; font-weight: 800; color: #2e7d32; letter-spacing: 1.5px; }
+        
+        /* 🎨 专门为星柒漫定制的艺术字体样式 */
+        .header-console h1 { 
+            margin-top: 0; 
+            font-size: 34px; 
+            font-weight: normal; 
+            color: #2e7d32; 
+            letter-spacing: 3px; 
+            font-family: 'ZCOOL XiaoWei', serif; 
+            text-shadow: 1px 2px 4px rgba(46, 125, 50, 0.15);
+        }
+        
         .api-input-group { margin: 18px 0; display: flex; align-items: center; justify-content: center; gap: 10px;}
         .api-input-group label { color: #388e3c; font-weight: bold; }
         .api-input-group input { width: 450px; padding: 12px; font-size: 14px; color: #333; background: rgba(255, 255, 255, 0.9); border: 1px solid #a5d6a7; border-radius: 6px; outline: none; font-family: 'Courier New', monospace; }
@@ -43,7 +58,7 @@
 <body>
 
     <div class="header-console">
-        <h1>🍵 AI 视频超级工厂 | 抹茶最终版 V4.3</h1>
+        <h1>🍵 AI 视频超级工厂 | 星柒漫 V4.3</h1>
         <div class="api-input-group">
             <label for="userApiKey">🔑 API Token：</label>
             <input type="password" id="userApiKey" placeholder="请在此粘贴您的 Bearer Token 密钥...">
@@ -71,9 +86,7 @@
             localStorage.setItem('mySavedApiKey', apiKeyInput.value.trim());
         });
 
-        // ==========================================
         // 🛠️ 黑科技：浏览器隐形 Canvas 自动中心裁剪引擎
-        // ==========================================
         async function autoCropImage(file, targetRatioStr) {
             return new Promise((resolve) => {
                 const img = new Image();
@@ -81,7 +94,6 @@
                 
                 img.onload = () => {
                     URL.revokeObjectURL(url);
-                    // 解析目标比例，例如 "9:16" -> 9/16
                     const ratioParts = targetRatioStr.split(':');
                     const targetRatio = parseFloat(ratioParts[0]) / parseFloat(ratioParts[1]);
                     const imgRatio = img.width / img.height;
@@ -91,38 +103,32 @@
                     let offsetX = 0;
                     let offsetY = 0;
 
-                    // 如果图片比目标宽，裁切左右
                     if (imgRatio > targetRatio) {
                         drawWidth = img.height * targetRatio;
                         offsetX = (img.width - drawWidth) / 2;
-                    } 
-                    // 如果图片比目标高，裁切上下
-                    else if (imgRatio < targetRatio) {
+                    } else if (imgRatio < targetRatio) {
                         drawHeight = img.width / targetRatio;
                         offsetY = (img.height - drawHeight) / 2;
                     }
 
-                    // 创建隐形画布
                     const canvas = document.createElement('canvas');
                     canvas.width = drawWidth;
                     canvas.height = drawHeight;
                     const ctx = canvas.getContext('2d');
 
-                    // 将图片按计算好的偏移量画到画布上（实现中心裁剪）
                     ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight, 0, 0, drawWidth, drawHeight);
 
-                    // 将画布重新导出为图片文件
                     canvas.toBlob((blob) => {
                         if (blob) {
                             const newFile = new File([blob], file.name, { type: file.type || 'image/jpeg' });
                             resolve(newFile);
                         } else {
-                            resolve(file); // 失败则原样返回
+                            resolve(file); 
                         }
                     }, file.type || 'image/jpeg', 0.95);
                 };
                 
-                img.onerror = () => resolve(file); // 图片加载失败原样返回
+                img.onerror = () => resolve(file); 
                 img.src = url;
             });
         }
@@ -254,7 +260,6 @@
                 for (const boxId of boxesToUpload) {
                     const originalFile = globalFileStorage[boxId];
                     if (originalFile) {
-                        // 💡 核心调用：在上传前，按用户选的尺寸进行自动裁剪！
                         cardState.previewBox.innerText = `✂️ 正在智能裁剪图片...`;
                         cardState.previewBox.style.color = "#4caf50"; 
                         const croppedFile = await autoCropImage(originalFile, selectedRatio);
@@ -417,7 +422,7 @@
                     const originalIndex = boxId.split('_').pop();
                     const defaultTexts = ['🌿 图 1 (起点)', '🌿 图 2 (终点)', '🌿 图 3 (备用)'];
                     box.innerHTML = defaultTexts[originalIndex - 1];
-                    delete globalFileStorage[boxId]; 
+                    删除 globalFileStorage[boxId]; 
                     box.onmouseenter = null; box.onmouseleave = null;
                 };
                 box.appendChild(deleteBtn);
